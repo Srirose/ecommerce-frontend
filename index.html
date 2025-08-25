@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editkaro.in — Portfolio</title>
+  <meta name="description" content="Interactive portfolio for Editkaro.in — social media marketing & video editing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* ---------------------------
+       Design Tokens (Light/Dark)
+       --------------------------- */
+    :root {
+      --bg: #0b0b0e;
+      --panel: #121218;
+      --muted: #a5a7b1;
+      --text: #f1f3f9;
+      --brand: #6ee7ff; /* cyan */
+      --accent: #88ffb2; /* mint */
+      --ring: rgba(110, 231, 255, 0.45);
+      --card: #141420;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius-lg: 24px;
+      --grid-gap: 1.2rem;
+    }
+    :root[data-theme="light"] {
+      --bg: #f7fafc;
+      --panel: #ffffff;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --brand: #2563eb; /* blue */
+      --accent: #16a34a; /* green */
+      --ring: rgba(37, 99, 235, 0.25);
+      --shadow: 0 10px 24px rgba(2,6,23,.08);
+    }
+
+    /* Global */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 80% -20%, rgba(110,231,255,0.08), transparent),
+                  radial-gradient(900px 500px at -10% 10%, rgba(136,255,178,0.08), transparent),
+                  var(--bg);
+      color: var(--text);
+    }
+    a { color: inherit; text-decoration: none; }
+    img, video { max-width: 100%; display: block; }
+    .container { width: min(1200px, 92%); margin-inline: auto; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: saturate(1.2) blur(8px);
+      background: color-mix(in oklab, var(--bg) 85%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--text) 10%, transparent);
+    }
+    .nav {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 1rem; padding: .9rem 0;
+    }
+    .logo { display: inline-flex; align-items: center; gap: .7rem; font-weight: 800; letter-spacing: .3px; }
+    .logo-badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display: grid; place-items: center; color: #0a0f14; font-weight: 900;
+      box-shadow: var(--shadow);
+    }
+    .nav-links { justify-self: center; display: none; gap: 1.2rem; }
+    .nav-cta { justify-self: end; display: flex; align-items: center; gap: .6rem; }
+    .btn { padding: .6rem .9rem; border: 1px solid color-mix(in oklab, var(--text) 14%, transparent);
+           border-radius: 999px; display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+           background: color-mix(in oklab, var(--panel) 80%, transparent); transition: .2s transform, .2s background;
+    }
+    .btn:hover{ transform: translateY(-1px); background: color-mix(in oklab, var(--panel) 92%, transparent); }
+    .btn.primary{ border-color: transparent; background: linear-gradient(135deg, var(--brand), var(--accent)); color: #0a0f14; font-weight: 700; }
+
+    .theme-toggle { width: 42px; height: 42px; border-radius: 999px; display: grid; place-items: center; border: 1px solid color-mix(in oklab, var(--text) 14%, transparent); cursor: pointer; }
+
+    @media (min-width: 768px){ .nav-links{ display: inline-flex; } }
+
+    /* Hero */
+    .hero { padding: 4.5rem 0 2rem; text-align: center; }
+    .eyebrow { color: var(--muted); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+    h1 { font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.05; margin: .6rem 0 1rem; }
+    .lead { color: var(--muted); font-size: clamp(.95rem, 2vw, 1.1rem); max-width: 60ch; margin-inline: auto; }
+    .hero-cta { display: flex; gap: .8rem; justify-content: center; margin-top: 1.2rem; flex-wrap: wrap; }
+
+    /* Filter Bar */
+    .filterbar { position: sticky; top: 64px; z-index: 30; margin: 1.2rem 0 1.6rem; }
+    .filterbar .panel { background: color-mix(in oklab, var(--panel) 86%, transparent); border: 1px solid color-mix(in oklab, var(--text) 10%, transparent); border-radius: var(--radius); padding: .6rem; box-shadow: var(--shadow); }
+    .filters { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+    .chip { padding: .5rem .8rem; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--text) 12%, transparent); cursor: pointer; font-weight: 600; font-size: .9rem; background: color-mix(in oklab, var(--panel) 94%, transparent); }
+    .chip.active { background: linear-gradient(135deg, var(--brand), var(--accent)); color: #0a0f14; border-color: transparent; }
+    .search { margin-left: auto; display: flex; align-items: center; gap: .5rem; border: 1px solid color-mix(in oklab, var(--text) 12%, transparent); border-radius: 999px; padding: .45rem .7rem; }
+    .search input { background: transparent; border: none; outline: none; color: var(--text); min-width: 180px; }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--grid-gap); }
+
+    .card { position: relative; overflow: hidden; border-radius: var(--radius-lg); background: var(--card); border: 1px solid color-mix(in oklab, var(--text) 9%, transparent); box-shadow: var(--shadow); transform: translateY(0); transition: transform .25s ease, box-shadow .25s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.45); }
+    .thumb { aspect-ratio: 16/9; background: linear-gradient(45deg, color-mix(in oklab, var(--brand) 30%, transparent), color-mix(in oklab, var(--accent) 18%, transparent)); display: grid; place-items: center; }
+    .thumb video, .thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .meta { display: grid; gap: .4rem; padding: .9rem .95rem 1rem; }
+    .meta h3 { margin: 0; font-size: 1.05rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tag { font-size: .75rem; padding: .24rem .55rem; border-radius: 999px; border: 1px solid color-mix(in oklab, var(--text) 12%, transparent); color: var(--muted); }
+    .card .play {
+      position: absolute; inset: auto auto 12px 12px; display: inline-flex; align-items: center; gap: .45rem;
+      background: rgba(0,0,0,.5); color: white; padding: .4rem .64rem; border-radius: 999px; backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,.15); font-weight: 600; font-size: .86rem;
+    }
+
+    /* About & Footer */
+    .section { padding: 3rem 0; }
+    .about {
+      background: color-mix(in oklab, var(--panel) 84%, transparent);
+      border-top: 1px solid color-mix(in oklab, var(--text) 10%, transparent);
+      border-bottom: 1px solid color-mix(in oklab, var(--text) 10%, transparent);
+    }
+    .about .cols { display: grid; gap: 1.2rem; grid-template-columns: 1.2fr 1fr; }
+    .about p { color: var(--muted); }
+    @media (max-width: 900px){ .about .cols { grid-template-columns: 1fr; } }
+
+    footer { padding: 2rem 0 3rem; color: var(--muted); }
+
+    /* Reveal animation */
+    .reveal { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* Dialog (Lightbox) */
+    dialog#lightbox {
+      width: min(1000px, 92vw); border: none; padding: 0; border-radius: 16px; overflow: clip;
+      box-shadow: 0 24px 80px rgba(0,0,0,.6);
+      background: #000; color: #fff;
+    }
+    dialog::backdrop{ background: rgba(0,0,0,.6); }
+    .lightbox-head { display: flex; justify-content: space-between; align-items: center; padding: .75rem 1rem; background: rgba(255,255,255,.04); position: sticky; top: 0; z-index: 2; }
+    .lightbox-body { position: relative; aspect-ratio: 16/9; }
+    .lightbox-body iframe, .lightbox-body video { width: 100%; height: 100%; }
+    .lightbox-close { border: none; background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
+
+    /* Small helpers */
+    .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0 }
+  </style>
+</head>
+<body>
+  <!-- ============ Header ============ -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="logo" aria-label="Editkaro.in home">
+        <span class="logo-badge">EK</span>
+        <span>Editkaro<span style="opacity:.7">.in</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#work">Work</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle light/dark">🌗</button>
+        <a class="btn primary" href="#contact">Let's Collaborate</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ Hero ============ -->
+  <section class="hero container">
+    <div class="reveal">
+      <div class="eyebrow">Social Media Marketing • Video Editing Studio</div>
+      <h1>Scroll‑stopping edits for brands, creators, and campaigns.</h1>
+      <p class="lead">Shorts that pop, long‑form that retains, and ads that convert. Explore our curated work across niches — gaming, football, e‑commerce, documentaries, anime, color grading, and more.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#work">View Portfolio</a>
+        <a class="btn" href="#contact">Book a Free Brief Call</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Filters ============ -->
+  <div class="filterbar container">
+    <div class="panel">
+      <div class="filters">
+        <!-- Filter chips (data-filter matches data-category on cards) -->
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="short">Short‑form</button>
+        <button class="chip" data-filter="long">Long‑form</button>
+        <button class="chip" data-filter="gaming">Gaming</button>
+        <button class="chip" data-filter="football">Football</button>
+        <button class="chip" data-filter="ecom">eCommerce Ads</button>
+        <button class="chip" data-filter="docu">Documentary</button>
+        <button class="chip" data-filter="grade">Color Grading</button>
+        <button class="chip" data-filter="anime">Anime</button>
+        <button class="chip" data-filter="ads">Ads</button>
+        <label class="search" aria-label="Search projects">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="2"/></svg>
+          <input id="searchInput" placeholder="Search… (title, tags)" aria-label="Search projects" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Work Grid ============ -->
+  <section id="work" class="container section">
+    <div class="grid" id="grid">
+
+      <!-- CARD TEMPLATE EXPLANATION
+        - data-category: one of [short,long,gaming,football,ecom,docu,grade,anime,ads]
+        - data-title: used by the search box
+        - data-tags: comma separated for search
+        - data-video: YouTube/Vimeo/embed URL or direct MP4 for the lightbox
+        - Replace poster thumbnails and data-video URLs with real assets
+      -->
+
+      <!-- Short-form example -->
+      <article class="card reveal" data-category="short" data-title="Creator Reels — Summer Drop" data-tags="shorts, reels, instagram, tiktok" data-video="https://www.youtube.com/embed/5O0YDHiosD0?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Short-form preview" src="https://images.unsplash.com/photo-1516259762381-22954d7d3ad2?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Creator Reels — Summer Drop</h3>
+          <div class="tags">
+            <span class="tag">Short‑form</span>
+            <span class="tag">IG/TikTok</span>
+            <span class="tag">Fast cuts</span>
+          </div>
+        </div>
+        <span class="play" role="button" aria-label="Play video">▶ Preview</span>
+      </article>
+
+      <!-- Long-form example -->
+      <article class="card reveal" data-category="long" data-title="YouTube Deep Dive — App Case Study" data-tags="longform, youtube, narration" data-video="https://www.youtube.com/embed/b7vfp5G4brE?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Long-form preview" src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>YouTube Deep Dive — App Case Study</h3>
+          <div class="tags">
+            <span class="tag">Long‑form</span>
+            <span class="tag">Story arc</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Gaming example -->
+      <article class="card reveal" data-category="gaming" data-title="FPS Highlight Montage" data-tags="gaming, montage, highlights" data-video="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Gaming montage" src="https://images.unsplash.com/photo-1542751110-97427bbecf20?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>FPS Highlight Montage</h3>
+          <div class="tags">
+            <span class="tag">Gaming</span>
+            <span class="tag">Synced cuts</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Football edits -->
+      <article class="card reveal" data-category="football" data-title="Football Edits — Derby Night" data-tags="football, sports, edits" data-video="https://www.youtube.com/embed/3fumBcKC6RE?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Football edit" src="https://images.unsplash.com/photo-1521417531670-1896f9a79f3f?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Football Edits — Derby Night</h3>
+          <div class="tags">
+            <span class="tag">Sports</span>
+            <span class="tag">Beat-matched</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- eCommerce Ads -->
+      <article class="card reveal" data-category="ecom" data-title="eCom UGC Ad — Skincare" data-tags="ugc, ad, ecommerce" data-video="https://www.youtube.com/embed/lXMskKTw3Bc?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="eCommerce ad" src="https://images.unsplash.com/photo-1512203492609-8f4282d4a614?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>UGC Ad — Skincare</h3>
+          <div class="tags">
+            <span class="tag">eCommerce</span>
+            <span class="tag">UGC</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Documentary style -->
+      <article class="card reveal" data-category="docu" data-title="Docu‑style Brand Story" data-tags="documentary, brand, story" data-video="https://www.youtube.com/embed/aqz-KE-bpKQ?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Docu style" src="https://images.unsplash.com/photo-1526947425960-945c6e72858f?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Docu‑style Brand Story</h3>
+          <div class="tags">
+            <span class="tag">Documentary</span>
+            <span class="tag">Narrative</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Color grading showcase -->
+      <article class="card reveal" data-category="grade" data-title="Color Grade — Moody Teal & Orange" data-tags="color grading, teal orange" data-video="https://www.youtube.com/embed/aqz-KE-bpKQ?start=30&rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Color grading" src="https://images.unsplash.com/photo-1526318472351-c75fcf070305?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Color Grade — Moody Teal &amp; Orange</h3>
+          <div class="tags">
+            <span class="tag">Grading</span>
+            <span class="tag">Look dev</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Anime edits -->
+      <article class="card reveal" data-category="anime" data-title="Anime Edit — Power Up Sequence" data-tags="anime, amv, edit" data-video="https://www.youtube.com/embed/oHg5SJYRHA0?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Anime edit" src="https://images.unsplash.com/photo-1516110833967-57879c69a61b?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Anime Edit — Power Up Sequence</h3>
+          <div class="tags">
+            <span class="tag">AMV</span>
+            <span class="tag">Impact</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+      <!-- Generic Ads -->
+      <article class="card reveal" data-category="ads" data-title="Performance Ad — App Install" data-tags="ads, performance, meta" data-video="https://www.youtube.com/embed/tgbNymZ7vqY?rel=0&modestbranding=1">
+        <div class="thumb">
+          <img alt="Performance ad" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200&auto=format&fit=crop" />
+        </div>
+        <div class="meta">
+          <h3>Performance Ad — App Install</h3>
+          <div class="tags">
+            <span class="tag">Ads</span>
+            <span class="tag">Results</span>
+          </div>
+        </div>
+        <span class="play">▶ Preview</span>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ About ============ -->
+  <section id="about" class="about section">
+    <div class="container cols">
+      <div>
+        <h2>Why brands choose Editkaro.in</h2>
+        <p>We blend storytelling with platform‑native editing to ship content that performs. From <strong>15‑second hooks</strong> to <strong>15‑minute narratives</strong>, our team handles scripting, editing, color, sound design, and motion graphics — optimized for Instagram, TikTok, YouTube, and ads.</p>
+        <p><strong>Services:</strong> Short‑form editing, long‑form editing, eCom ad creatives, UGC polishing, sports & gaming highlight cuts, documentary style edits, anime AMVs, color grading, thumbnails & titles consulting.</p>
+        <div style="margin-top: .8rem; display:flex; gap:.6rem; flex-wrap:wrap;">
+          <span class="tag">Fast Turnarounds</span>
+          <span class="tag">Hook‑led Storytelling</span>
+          <span class="tag">Platform‑native</span>
+          <span class="tag">Performance‑driven</span>
+        </div>
+      </div>
+      <div>
+        <div class="panel" style="padding:1rem; border-radius:var(--radius); background:var(--card); border:1px solid color-mix(in oklab, var(--text) 10%, transparent);">
+          <h3 style="margin-top:0">Stats (last 12 months)</h3>
+          <ul style="list-style:none; padding:0; margin:0; display:grid; gap:.5rem;">
+            <li>📈 120M+ organic views edited</li>
+            <li>🎯 3.2x avg ROAS on ad edits</li>
+            <li>⏱️ 24–72h delivery slots</li>
+            <li>🤝 40+ creator & brand partners</li>
+          </ul>
+          <a class="btn" style="margin-top:1rem; display:inline-flex" href="#contact">Request case studies</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Contact ============ -->
+  <section id="contact" class="container section">
+    <h2>Tell us about your project</h2>
+    <p class="lead">Share goals, timeline, and sample references. We'll reply with a tailored edit plan and quote.</p>
+    <form class="reveal" onsubmit="event.preventDefault(); alert('Thanks! We\'ll get back within 24h.'); this.reset();" style="display:grid; gap:.8rem; max-width:680px;">
+      <div style="display:grid; gap:.6rem; grid-template-columns: 1fr 1fr;">
+        <input required name="name" placeholder="Your name" style="padding:.8rem; border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 12%, transparent); background:var(--panel); color:var(--text)" />
+        <input required type="email" name="email" placeholder="Email" style="padding:.8rem; border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 12%, transparent); background:var(--panel); color:var(--text)" />
+      </div>
+      <input name="brand" placeholder="Brand/Channel (optional)" style="padding:.8rem; border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 12%, transparent); background:var(--panel); color:var(--text)" />
+      <textarea required name="brief" rows="5" placeholder="Project brief: platforms, durations, references, timelines…" style="padding:.8rem; border-radius:12px; border:1px solid color-mix(in oklab, var(--text) 12%, transparent); background:var(--panel); color:var(--text)"></textarea>
+      <div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap;">
+        <button class="btn primary" type="submit">Get a proposal</button>
+        <a class="btn" href="mailto:hello@editkaro.in">Or email: hello@editkaro.in</a>
+      </div>
+    </form>
+  </section>
+
+  <footer class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem;">
+      <small>© <span id="year"></span> Editkaro.in</small>
+      <div style="display:flex; gap:.8rem;">
+        <a class="btn" href="#">Instagram</a>
+        <a class="btn" href="#">YouTube</a>
+        <a class="btn" href="#">LinkedIn</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lightbox dialog -->
+  <dialog id="lightbox" aria-label="Video lightbox">
+    <div class="lightbox-head">
+      <strong id="lbTitle">Preview</strong>
+      <button class="lightbox-close" aria-label="Close" onclick="closeLightbox()">×</button>
+    </div>
+    <div class="lightbox-body" id="lbBody"></div>
+  </dialog>
+
+  <script>
+    // ---------------------------
+    // Helper: Theme toggle (persisted)
+    // ---------------------------
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+    if(savedTheme){ root.setAttribute('data-theme', savedTheme); }
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+
+    // Current year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ---------------------------
+    // Reveal on scroll
+    // ---------------------------
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.classList.toggle('is-visible', e.isIntersecting));
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // ---------------------------
+    // Filtering + Search
+    // ---------------------------
+    const chips = document.querySelectorAll('.chip');
+    const grid = document.getElementById('grid');
+    const cards = Array.from(grid.children);
+    const searchInput = document.getElementById('searchInput');
+    let activeFilter = 'all';
+
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const category = card.dataset.category;
+        const title = (card.dataset.title || '').toLowerCase();
+        const tags = (card.dataset.tags || '').toLowerCase();
+        const matchFilter = activeFilter === 'all' || category === activeFilter;
+        const matchQuery = !q || title.includes(q) || tags.includes(q);
+        card.style.display = (matchFilter && matchQuery) ? '' : 'none';
+      });
+    }
+
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = chip.dataset.filter;
+      applyFilters();
+    }));
+
+    searchInput.addEventListener('input', applyFilters);
+
+    // ---------------------------
+    // Lightbox (supports YouTube/Vimeo iframes or direct MP4)
+    // ---------------------------
+    const lightbox = document.getElementById('lightbox');
+    const lbBody = document.getElementById('lbBody');
+    const lbTitle = document.getElementById('lbTitle');
+
+    function openLightbox({ title, url }){
+      lbTitle.textContent = title || 'Preview';
+      // Detect if URL is mp4; else assume embeddable iframe
+      if(/\.mp4($|\?)/i.test(url)){
+        lbBody.innerHTML = `<video src="${url}" controls autoplay playsinline style="background:#000"></video>`;
+      } else {
+        lbBody.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen frameborder="0"></iframe>`;
+      }
+      lightbox.showModal();
+    }
+    function closeLightbox(){
+      lightbox.close();
+      lbBody.innerHTML = '';
+    }
+    window.closeLightbox = closeLightbox;
+
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if(!card) return;
+      if(e.target.closest('.play') || e.target.closest('.thumb')){
+        const title = card.dataset.title;
+        const url = card.dataset.video;
+        if(url) openLightbox({ title, url });
+      }
+    });
+
+    // Accessibility: Close on backdrop click
+    lightbox.addEventListener('click', (e) => {
+      const rect = lightbox.getBoundingClientRect();
+      const inDialog = (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
+      if(!inDialog) closeLightbox();
+    });
+
+    // Keyboard close
+    window.addEventListener('keydown', (e) => { if(e.key === 'Escape' && lightbox.open) closeLightbox(); });
+
+    // Initial filter
+    applyFilters();
+  </script>
+</body>
+</html>
